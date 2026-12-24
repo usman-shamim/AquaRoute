@@ -128,9 +128,9 @@ def main() -> int:
             for field in ("status", "model_version", "dataset_version", "source_kind", "area_id", "result", "warnings"):
                 assert envelope[field] == DEMO_RESULT[field], f"Mismatch on {field}: {envelope[field]} != {DEMO_RESULT[field]}"
 
-            # 4. Confirm unsupported request is refused with UNSUPPORTED_FIXTURE
+            # 4. Unknown capacity cannot be represented by the frozen result schema.
             bad_req = json.loads(json.dumps(DEMO_REQUEST))
-            bad_req["water"]["capacity_m3s"] = 0.06
+            bad_req["water"]["capacity_m3s"] = None
             status, _, err = request_json(
                 "POST",
                 f"{base_url}/v1/runs",
@@ -138,7 +138,7 @@ def main() -> int:
                 headers={"Origin": ORIGIN, "Idempotency-Key": "smoke-bad-001"},
             )
             assert status == 422, f"Expected 422 for unsupported fixture, got {status}"
-            assert err is not None and err["detail"]["code"] == "UNSUPPORTED_FIXTURE"
+            assert err is not None and err["detail"]["code"] == "UNSUPPORTED_SCENARIO"
 
             print(f"PASS   Local API smoke check: POST /v1/runs -> GET {poll_url} matched demo-result.json (run_id={accepted['run_id']})")
             return 0

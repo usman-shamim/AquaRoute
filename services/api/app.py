@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from db import store
+from services.worker.scenario import run as run_scenario
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / "fixtures"
@@ -95,7 +96,10 @@ def create_run(request: RunRequest, idempotency_key: str = Header(alias="Idempot
         return {"run_id": prior[1]["run_id"], "status": prior[1]["status"], "poll_url": f"/v1/runs/{prior[1]['run_id']}"}
     template = FIXTURE_RESULTS.get(encoded)
     if template is None:
-        error(422, "UNSUPPORTED_FIXTURE", "Request does not match a canonical fixture")
+        try:
+            template = run_scenario(data)
+        except ValueError as exc:
+            error(422, "UNSUPPORTED_SCENARIO", str(exc))
     run_id = str(uuid.uuid4())
     result = dict(template, run_id=run_id, status="succeeded")
     store.create(run_id, idempotency_key, data, result)

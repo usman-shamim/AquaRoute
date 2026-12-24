@@ -79,3 +79,7 @@ npm run build
 - `null` metrics display as `Unavailable (null)` and are never substituted with zero.
 - Road exposure and independent road-closure stress-test assumptions are displayed separately.
 - Offline fixture mode serves only `demo-001` and `demo-002`; editing inputs marks the view stale and submitting an uncached scenario shows an actionable message instead of computing in the browser.
+
+## Design attribution
+
+The dashboard uses a CSS implementation of the ChaiCode look and a Stat Card-inspired metric layout based on the [ChaiUI Stat card documentation](https://ui.chaicode.com/docs/components/stat-card) and [registry](https://ui.chaicode.com/r/stat-card.json). No registry source was copied or installed: the registry requires shadcn utilities and an explicit standalone license could not be verified at the site license URL.

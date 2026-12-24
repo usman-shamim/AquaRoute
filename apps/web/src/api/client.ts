@@ -61,6 +61,7 @@ export interface AquaRouteClient {
   getGraph(): ToyGraph;
   getRunResult(runId: string): Promise<RunResultEnvelope>;
   submitRun(request: RunRequest, idempotencyKey: string): Promise<RunResultEnvelope>;
+  askAdvisor(runId: string, question: string): Promise<{ answer: string; evidence: string[]; mode: string }>;
 }
 
 /**
@@ -81,6 +82,18 @@ export function createAquaRouteClient(
 
     getGraph() {
       return TOY_GRAPH;
+    },
+
+    async askAdvisor(runId, question) {
+      if (config.mode !== 'api') throw new Error('Advisor is unavailable in fixture mode.');
+      if (!baseUrl) throw new Error('VITE_API_BASE_URL is required when VITE_API_MODE=api.');
+      const response = await fetch(`${baseUrl}/v1/advisor`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ run_id: runId, question }),
+      });
+      if (!response.ok) throw new Error(`POST /v1/advisor failed with HTTP ${response.status}`);
+      return response.json();
     },
 
     async getRunResult(runId: string): Promise<RunResultEnvelope> {

@@ -6,7 +6,7 @@ describe('AquaRoute synthetic-first UI', () => {
   it('renders canonical baseline fixture values, synthetic badge, and missing map key state', () => {
     render(<App />);
 
-    expect(screen.getByRole('heading', { name: /AquaRoute/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'AquaRoute', level: 1 })).toBeInTheDocument();
     expect(screen.getByText(/Offline fixture mode/i)).toBeInTheDocument();
     expect(screen.getByTestId('map-key-missing')).toHaveTextContent(
       /VITE_GOOGLE_MAPS_API_KEY/i,

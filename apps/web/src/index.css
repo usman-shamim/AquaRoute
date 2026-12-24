@@ -1,9 +1,45 @@
 @import "tailwindcss";
 
-:root {
-  color-scheme: light;
-}
-
-body {
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-}
+:root { color-scheme: dark; font-family: Manrope, Inter, system-ui, sans-serif; background: #111110; }
+body { margin: 0; }
+.dashboard { background: #111110; color: #f5f4f1; min-height: 100vh; }
+.dashboard header { background: #171716; border-color: #343330; }
+.dashboard header > div, .dashboard main { max-width: 1440px; }
+.dashboard .brand { color: #f7f5f0; font-size: 1.15rem; }
+.brand span { color: #e6d5b5; font-size: 1.5rem; margin-right: .35rem; }
+.dashboard-intro { padding: 2.3rem 0 2rem; }
+.eyebrow { color: #b8a98f; font-size: .67rem; letter-spacing: .16em; font-weight: 700; }
+.dashboard-intro h2 { font-size: clamp(2rem, 4vw, 3.3rem); letter-spacing: -.055em; line-height: 1.12; font-weight: 650; margin: .65rem 0; }
+.dashboard-intro h2 em { color: #e8d8bd; font-style: normal; }
+.dashboard-intro > p:last-child { color: #aaa9a4; font-size: .9rem; }
+.dashboard section { box-shadow: none; }
+.dashboard .bg-white, .dashboard .bg-slate-50 { background-color: #1b1b19; }
+.dashboard .bg-slate-50\/60, .dashboard .bg-sky-50\/60, .dashboard .bg-amber-50\/70 { background-color: #22221f; }
+.dashboard .bg-slate-900 { background-color: #f1eee8; color: #191918; }
+.dashboard .text-white { color: #191918; }
+.dashboard .text-slate-900, .dashboard .text-slate-800, .dashboard .text-sky-950, .dashboard .text-amber-950 { color: #f2f0eb; }
+.dashboard .text-slate-700, .dashboard .text-slate-600, .dashboard .text-slate-500, .dashboard .text-sky-900, .dashboard .text-amber-900, .dashboard .text-amber-800 { color: #b9b8b2; }
+.dashboard .border-slate-100, .dashboard .border-slate-200, .dashboard .border-slate-300, .dashboard .border-sky-200, .dashboard .border-amber-200 { border-color: #3b3935; }
+.dashboard .divide-slate-100 > :not(:last-child), .dashboard .divide-slate-200 > :not(:last-child) { border-color: #3b3935; }
+.dashboard input:not([type='checkbox']), .dashboard select { background: #121211; color: #f6f4ef; border-color: #45433e; min-height: 2.2rem; }
+.dashboard input[type='checkbox'] { accent-color: #e5d3b5; }
+.dashboard button:focus-visible, .dashboard input:focus-visible, .dashboard select:focus-visible, .dashboard textarea:focus-visible { outline: 2px solid #ead4ac; outline-offset: 2px; }
+.dashboard button[type='submit'] { min-height: 2.8rem; border-radius: .25rem 1rem .25rem 1rem; font-size: .8rem; }
+.dashboard button:hover { filter: brightness(.9); }
+.dashboard section { padding: 1.25rem; }
+.dashboard section h2 { font-size: 1rem; }
+.stat-card { border: 1px solid #403c35; border-radius: .65rem; background: #201f1d; padding: 1rem; min-width: 0; }
+.stat-card dt { color: #b8b6b0; font-size: .72rem; }
+.stat-card dd { color: #f8f5ee; font-size: 1.4rem; letter-spacing: -.04em; font-weight: 650; margin-top: .7rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.stat-card p { color: #999790; font-size: .65rem; margin-top: .3rem; }
+.dashboard svg text[fill='#312e81'], .dashboard svg text[fill='#115e59'] { fill: #dedad1; }
+.dashboard .bg-amber-50, .dashboard .bg-orange-50, .dashboard .bg-red-50 { background: #302a22; }
+.dashboard .text-orange-900, .dashboard .text-red-900 { color: #f2d4c1; }
+.dashboard span.rounded-full { background: transparent; border-color: #625b4e; color: #e3d8c4; }
+.dashboard main, .dashboard main .grid > div { min-width: 0; }
+.advisor { margin-top: 1.25rem; border: 1px solid #3b3935; border-radius: .75rem; background: #1b1b19; padding: 1.25rem; }
+.advisor h2 { font-size: 1rem; font-weight: 650; }
+.advisor p, .advisor label { font-size: .8rem; color: #b9b8b2; }
+.advisor textarea { display: block; width: 100%; margin: .5rem 0; padding: .7rem; background: #111; color: #fff; border: 1px solid #45433e; border-radius: .4rem; }
+.advisor button { background: #f1eee8; color: #191918; padding: .6rem 1rem; }
+@media (max-width: 640px) { .dashboard-intro { padding: 1.6rem 0; } .dashboard header nav { overflow-x: auto; max-width: 100%; } .dashboard header nav button { white-space: nowrap; } }

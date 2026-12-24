@@ -256,8 +256,8 @@ export function ScenarioForm({
                 <input
                   id="capacity-m3s"
                   type="number"
-                  min={0.001}
-                  step={0.01}
+                  min={0}
+                  step="any"
                   value={draft.water.capacity_m3s}
                   onChange={(e) =>
                     onChangeDraft({

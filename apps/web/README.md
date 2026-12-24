@@ -20,6 +20,21 @@ Open `http://localhost:5173`.
 | `VITE_API_MODE` | `fixture` | Set to `api` to send requests to a running Python `/v1` backend. |
 | `VITE_API_BASE_URL` | *(empty)* | Base URL for the `/v1` API when `VITE_API_MODE=api`. |
 | `VITE_GOOGLE_MAPS_API_KEY` | *(unset)* | Optional hosted map key. When unset, the UI displays an explicit missing-key notice and renders the offline synthetic schematic instead. |
+| `VITE_GOOGLE_MAPS_MAP_ID` | *(unset)* | Optional Google Maps vector Map ID for custom styling. |
+
+## Optional Google Maps & deck.gl setup
+
+Copy `.env.example` to `.env.local` (never commit `.env.local` or real keys):
+
+```bash
+cp .env.example .env.local
+```
+
+Recommended Google Cloud key restrictions for `VITE_GOOGLE_MAPS_API_KEY`:
+- **Application restriction**: HTTP referrers (websites) — allow only your local dev origins (e.g., `http://localhost:5173/*`, `http://127.0.0.1:5173/*`) and deployed origin(s).
+- **API restriction**: restrict the key to **Maps JavaScript API** only.
+- **Overlay gating**: `PilotGoogleMap` only passes layers to deck.gl `GeoJsonLayer` when `reviewed === true`, `sourceKind !== 'synthetic'`, `crs === 'EPSG:4326'`, and features contain valid WGS84 coordinates. Synthetic toy nodes (`A`–`D`) are never plotted on the Karachi basemap.
+- **Fallback**: When no key is configured, or if loading fails, the offline schematic and keyboard-accessible edge table remain active.
 
 ## Local API mode (end-to-end)
 

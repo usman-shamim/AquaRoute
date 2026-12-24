@@ -18,7 +18,9 @@ export default function App() {
   const client = useMemo(() => createAquaRouteClient(), []);
   const fixtures = useMemo(() => client.listFixtures(), [client]);
   const graph = useMemo(() => client.getGraph(), [client]);
-  const hasGoogleMapsKey = Boolean(import.meta.env.VITE_GOOGLE_MAPS_API_KEY);
+  const googleMapsApiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
+  const googleMapsMapId = import.meta.env.VITE_GOOGLE_MAPS_MAP_ID;
+  const hasGoogleMapsKey = Boolean(googleMapsApiKey?.trim());
 
   const [activeFixtureId, setActiveFixtureId] = useState<string>(DEMO_FIXTURE.id);
   const [draft, setDraft] = useState<RunRequest>(() => structuredClone(DEMO_FIXTURE.request));
@@ -126,6 +128,8 @@ export default function App() {
                 graph={graph}
                 closedEdgeIds={loadedRequest.mobility.closed_edge_ids}
                 hasGoogleMapsKey={hasGoogleMapsKey}
+                googleMapsApiKey={googleMapsApiKey}
+                googleMapsMapId={googleMapsMapId}
               />
               <ResultsPanel request={loadedRequest} result={loadedResult} />
             </div>

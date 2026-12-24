@@ -1,11 +1,17 @@
 import { useState } from 'react';
 import type { LayerVisibility, ToyGraph } from '../types/contracts';
+import type { PilotCamera, PilotLayerInput } from '../types/geo';
 import { Badge } from './Badge';
+import { PilotGoogleMap } from './PilotGoogleMap';
 
 interface GraphMapPanelProps {
   graph: ToyGraph;
   closedEdgeIds: string[];
   hasGoogleMapsKey: boolean;
+  googleMapsApiKey?: string;
+  googleMapsMapId?: string;
+  pilotCamera?: PilotCamera;
+  pilotLayers?: PilotLayerInput[];
 }
 
 // Abstract schematic layout positions ONLY (NOT geographic coordinates / NOT EPSG:4326)
@@ -22,6 +28,10 @@ export function GraphMapPanel({
   graph,
   closedEdgeIds,
   hasGoogleMapsKey,
+  googleMapsApiKey,
+  googleMapsMapId,
+  pilotCamera,
+  pilotLayers = [],
 }: GraphMapPanelProps) {
   const [layers, setLayers] = useState<LayerVisibility>({
     graphEdges: true,
@@ -143,29 +153,14 @@ export function GraphMapPanel({
         </div>
       </fieldset>
 
-      {/* Explicit missing map key state for optional hosted map */}
-      {!hasGoogleMapsKey && (
-        <div
-          role="note"
-          data-testid="map-key-missing"
-          className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900"
-        >
-          <span className="font-semibold">Optional hosted map key missing:</span>{' '}
-          <code>VITE_GOOGLE_MAPS_API_KEY</code> is not configured. Google Maps / deck.gl hosted
-          tiles are disabled; showing the offline-capable synthetic schematic instead.
-        </div>
-      )}
-
-      {layers.hostedBasemap && hasGoogleMapsKey && (
-        <div
-          role="note"
-          className="mt-3 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-900"
-        >
-          Hosted map key detected, but this synthetic fixture has no geographic CRS (EPSG:4326)
-          coordinates. Geographic rendering requires a reviewed GeoJSON snapshot from the geo
-          pipeline.
-        </div>
-      )}
+      {/* Optional Google Maps / deck.gl pilot map (strictly gated, falls back to offline schematic) */}
+      <PilotGoogleMap
+        apiKey={hasGoogleMapsKey ? (googleMapsApiKey ?? '') : undefined}
+        mapId={googleMapsMapId}
+        enabled={layers.hostedBasemap}
+        camera={pilotCamera}
+        pilotLayers={pilotLayers}
+      />
 
       {/* Diagram or keyboard-accessible table */}
       {viewMode === 'diagram' ? (

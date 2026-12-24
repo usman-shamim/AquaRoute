@@ -320,7 +320,7 @@ export function ScenarioForm({
           disabled={isLoading}
           className="w-full rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {isLoading ? 'Requesting scenario…' : 'Load / Submit Scenario'}
+          {isLoading ? 'Requesting scenario…' : 'Run scenario →'}
         </button>
       </form>
     </section>

@@ -5,6 +5,7 @@ import {
   createAquaRouteClient,
 } from './api/client';
 import { Badge } from './components/Badge';
+import { AdvisorPanel } from './components/AdvisorPanel';
 import { ComparisonPanel } from './components/ComparisonPanel';
 import { GraphMapPanel } from './components/GraphMapPanel';
 import { ResultsPanel } from './components/ResultsPanel';
@@ -61,12 +62,12 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="dashboard min-h-screen bg-slate-50 text-slate-900">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-lg font-bold tracking-tight text-slate-900">AquaRoute</h1>
+              <h1 className="brand text-lg font-bold tracking-tight text-slate-900"><span aria-hidden="true">◈</span> AquaRoute</h1>
               <Badge tone="synthetic">Synthetic-first</Badge>
               <Badge tone="neutral">
                 {client.mode === 'fixture' ? 'Offline fixture mode' : 'API mode'}
@@ -105,6 +106,13 @@ export default function App() {
 
       <main className="mx-auto max-w-7xl px-4 py-5 sm:px-6">
         {activeTab === 'overview' && (
+          <div className="dashboard-intro">
+            <p className="eyebrow">SCENARIO WORKSPACE / SYNTHETIC DEMO</p>
+            <h2>Explore the impact of <em>rainfall.</em></h2>
+            <p>Configure a scenario, explore the network, and review the results together.</p>
+          </div>
+        )}
+        {activeTab === 'overview' && (
           <div className="grid gap-5 lg:grid-cols-12">
             <div className="lg:col-span-4">
               <ScenarioForm
@@ -132,6 +140,7 @@ export default function App() {
                 googleMapsMapId={googleMapsMapId}
               />
               <ResultsPanel request={loadedRequest} result={loadedResult} />
+              <AdvisorPanel key={loadedResult.run_id} client={client} runId={loadedResult.run_id} />
             </div>
           </div>
         )}

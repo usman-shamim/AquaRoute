@@ -36,31 +36,19 @@ export function ResultsPanel({ request, result }: ResultsPanelProps) {
         <h3 className="text-xs font-semibold tracking-wide text-slate-700 uppercase">
           Water balance (from deterministic fixture)
         </h3>
-        <dl className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <div className="rounded-lg border border-slate-100 bg-slate-50 p-2.5">
-            <dt className="text-[11px] text-slate-600">Runoff</dt>
-            <dd className="mt-0.5 text-sm font-semibold tabular-nums text-slate-900">
-              {formatNullableMetric(water.runoff_m3, 'm³')}
-            </dd>
-          </div>
-          <div className="rounded-lg border border-slate-100 bg-slate-50 p-2.5">
-            <dt className="text-[11px] text-slate-600">Drained</dt>
-            <dd className="mt-0.5 text-sm font-semibold tabular-nums text-slate-900">
-              {formatNullableMetric(water.drained_m3, 'm³')}
-            </dd>
-          </div>
-          <div className="rounded-lg border border-slate-100 bg-slate-50 p-2.5">
-            <dt className="text-[11px] text-slate-600">Peak ponding</dt>
-            <dd className="mt-0.5 text-sm font-semibold tabular-nums text-slate-900">
-              {formatNullableMetric(water.peak_ponding_m3, 'm³')}
-            </dd>
-          </div>
-          <div className="rounded-lg border border-slate-100 bg-slate-50 p-2.5">
-            <dt className="text-[11px] text-slate-600">End ponding</dt>
-            <dd className="mt-0.5 text-sm font-semibold tabular-nums text-slate-900">
-              {formatNullableMetric(water.end_ponding_m3, 'm³')}
-            </dd>
-          </div>
+        <dl className="stat-grid mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {[
+            ['Runoff', water.runoff_m3, 'Total modeled runoff'],
+            ['Drained', water.drained_m3, 'Through drainage'],
+            ['Peak ponding', water.peak_ponding_m3, 'Maximum volume'],
+            ['End ponding', water.end_ponding_m3, 'Remaining volume'],
+          ].map(([title, value, subtitle]) => (
+            <div className="stat-card" key={String(title)}>
+              <dt>{title}</dt>
+              <dd>{formatNullableMetric(value as number | null, 'm³')}</dd>
+              <p>{subtitle}</p>
+            </div>
+          ))}
         </dl>
         <p className="mt-1.5 text-[11px] text-slate-500">
           Captured: {formatNullableMetric(water.captured_m3, 'm³')} · Spill:{' '}

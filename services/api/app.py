@@ -1,0 +1,98 @@
+import json
+import uuid
+from pathlib import Path
+
+from fastapi import FastAPI, Header, HTTPException
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from db import store
+
+ROOT = Path(__file__).resolve().parents[2]
+FIXTURES = ROOT / "fixtures"
+DEMO = json.loads((FIXTURES / "demo-request.json").read_text())
+ALT = json.loads((FIXTURES / "alternative-request.json").read_text())
+RESULTS = {
+    json.dumps(DEMO, sort_keys=True): json.loads((FIXTURES / "demo-result.json").read_text()),
+    json.dumps(ALT, sort_keys=True): json.loads((FIXTURES / "alternative-result.json").read_text()),
+}
+
+
+def canonical_request(data: dict) -> str:
+    return json.dumps(data, sort_keys=True)
+
+
+class StrictModel(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class Storm(StrictModel):
+    kind: str
+    total_mm: float = Field(ge=0, allow_inf_nan=False)
+    duration_min: int = Field(gt=0)
+
+
+class Water(StrictModel):
+    runoff_coefficient: float = Field(ge=0, le=1, allow_inf_nan=False)
+    capacity_m3s: float | None = Field(ge=0, allow_inf_nan=False)
+    capture_m3: float = Field(ge=0, allow_inf_nan=False)
+
+
+class Mobility(StrictModel):
+    od_set_id: str
+    closed_edge_ids: list[str]
+
+
+class RunRequest(StrictModel):
+    area_id: str
+    dataset_version: str
+    storm: Storm
+    water: Water
+    mobility: Mobility
+    inspection_limit: int = Field(gt=0)
+
+    @model_validator(mode="after")
+    def uniform_only(self):
+        if self.storm.kind != "uniform":
+            raise ValueError("Only uniform fixture storms are supported")
+        return self
+
+
+FIXTURE_RESULTS = {
+    canonical_request(RunRequest.model_validate(fixture).model_dump()): result
+    for fixture, result in ((DEMO, json.loads((FIXTURES / "demo-result.json").read_text())), (ALT, json.loads((FIXTURES / "alternative-result.json").read_text())))
+}
+
+app = FastAPI(title="AquaRoute local fixture API", version="1.0.0")
+
+
+def error(status: int, code: str, message: str, field: str | None = None):
+    detail = {"error": {"code": code, "message": message, "retryable": False}}
+    if field:
+        detail["error"]["field"] = field
+    raise HTTPException(status_code=status, detail=detail["error"])
+
+
+@app.post("/v1/runs", status_code=202)
+def create_run(request: RunRequest, idempotency_key: str = Header(alias="Idempotency-Key", min_length=1)):
+    data = request.model_dump()
+    encoded = canonical_request(data)
+    prior = store.by_key(idempotency_key)
+    if prior:
+        if canonical_request(prior[0]) != encoded:
+            error(409, "IDEMPOTENCY_CONFLICT", "Key was used with a different request")
+        return {"run_id": prior[1]["run_id"], "status": prior[1]["status"], "poll_url": f"/v1/runs/{prior[1]['run_id']}"}
+    template = FIXTURE_RESULTS.get(encoded)
+    if template is None:
+        error(422, "UNSUPPORTED_FIXTURE", "Request does not match a canonical fixture")
+    run_id = str(uuid.uuid4())
+    result = dict(template, run_id=run_id, status="succeeded")
+    store.create(run_id, idempotency_key, data, result)
+    return {"run_id": run_id, "status": "succeeded", "poll_url": f"/v1/runs/{run_id}"}
+
+
+@app.get("/v1/runs/{run_id}")
+def get_run(run_id: str):
+    result = store.by_id(run_id)
+    if result is None:
+        error(404, "NOT_FOUND", "Run not found")
+    return result

@@ -1,10 +1,10 @@
 # Implementation plan — Phase Zero
 
-**Status:** plan established; no feature implementation authorized here. **Plan before large-scale parallel work:** review and approve this backlog before starting implementation lanes. This task owns only this plan and root `AGENTS.md`.
+**Status:** v1 synthetic contract freeze completed; real-data and provider evidence remain gated. The implementation backlog below is dependency-ordered; this task owns contract/docs/fixture verification only.
 
 ## Current state
 
-- Starter fixture check passed: `python3 tests/check_examples.py` (synthetic water, duration, storage, dry case, detour and lost access).
+- Contract/example check passed: `python3 tests/check_examples.py` — `PASS   Contract JSON, source kind, dataset/edge identity, water balance, duration, storage, dry case, detour, lost access and matched comparison` (Python 3.14.11).
 - Schemas and fixture contracts exist; API, worker, UI, geographic pipeline, model engines and pilot data are not implemented/verified by that check.
 - Context7 is unavailable in this worker's tools. Narrow checks recorded in `DATA_SOURCES.md` used primary NASADEM catalog and OSMnx reference; other library/version checks remain a later implementation prerequisite.
 - No credentials or provider access were tested. See [`DATA_SOURCES.md`](DATA_SOURCES.md) for unknown prerequisites.
@@ -27,14 +27,14 @@ Concurrency cap: **3 workers maximum**, with exclusive path ownership. Contract 
 
 At most three concurrent lanes: U, B and G may start after C; W and M may start after C against synthetic contracts, with G-dependent geographic claims gated; I, A and V wait for stated dependencies. No path ownership overlap.
 
-## Contract mismatches to resolve, not silently edit
+## Resolved synthetic contract gaps; later evidence gates remain
 
-1. `API_CONTRACTS.md` requires output `source_kind`; existing result fixture uses `synthetic`. Confirm compatibility mapping/required field without breaking canonical example.
-2. API conventions say `min` for uniform duration and `s` for interval duration; the schema/fixture exact representation must be checked at freeze. Define interval payload/gap behavior before implementation.
-3. Null capacity is runoff-only, but exact encoding and dependent null fields are not settled. Do not encode unknown as zero.
-4. Fixture edge string IDs need an unambiguous mapping to real directed `(u,v,key)` identities; comparison/export must preserve it.
-5. The current synthetic worked example is one-step; it does not settle multi-step peak/capture ordering, timing or sensitivity. Preserve the fixture and document separate multi-step acceptance tests.
-6. `AQUAROUTE.md` §6 remains contract authority; later manifest/layer/comparison fields may need backward-compatible additions or versioning. Contract owner decides and updates fixtures/consumers together.
+1. `source_kind` is required; canonical fixture value `synthetic` is in the enum. No fixture meaning changed.
+2. Uniform input is `duration_min` (positive integer); series input references immutable `rain_series_id`; resolved intervals use `duration_s` and `mm`, contiguous with no gaps/overlap. Gaps reject the run.
+3. Null `capacity_m3s` explicitly means runoff-only. Drainage, ponding, spill and balance fields are null with unavailable reasons; never zero-fill unknown capacity.
+4. Edge IDs are dataset-version-scoped opaque IDs mapped one-to-one to directed `(u,v,key)` edges. Parallel and reverse edges remain distinct; preserve IDs and dataset version in output/export.
+5. Keep the one-step golden fixture unchanged. Multi-step order, interval accounting, final partial step, capture, spill, topological transfer and peak/end are separately specified in `API_CONTRACTS.md`; tests remain required before engine acceptance.
+6. Comparison identity is fixed across area/dataset, storm, initial state, OD set and model version; only declared intervention inputs differ. Additive manifest metadata remains optional for legacy fixture compatibility. Contract changes must update schemas, fixtures and consumers together.
 
 ## Antigravity frontend-only handoff
 

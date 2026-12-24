@@ -1,23 +1,34 @@
-# AquaRoute starter
+# AquaRoute
 
-Read [the specification](docs/AQUAROUTE.md). Canonical fixtures are under `fixtures/`; the API intentionally accepts only those exact synthetic requests and does not calculate or infer new model results.
+A synthetic scenario demonstrator for exploring rainfall and independently assumed road disruptions. Results are not observations, forecasts, safety assessments, or operational recommendations. Read [the product and safety scope](docs/AQUAROUTE.md) and [the five-minute demo](docs/DEMO.md).
 
-## Local API (offline)
+## Quick start
 
-Requires Python 3.11+ and `uv`.
+Requires Python 3.11+, `uv`, Node.js, and npm. No API key is required; the app uses its offline fixture mode by default.
 
 ```sh
 uv sync
-uv run uvicorn services.api.app:app --reload
+npm --prefix apps/web ci
 ```
 
-`POST /v1/runs` requires an `Idempotency-Key` header. Poll the returned `poll_url` for the immutable completed fixture result. Set `AQUAROUTE_DB=/path/to/local.sqlite3` to choose the SQLite file. Interactive API docs: `http://127.0.0.1:8000/docs`.
-
-Run API and starter checks:
+Start the API in terminal 1 (the database is temporary and isolated):
 
 ```sh
-uv run pytest
-python3 tests/check_examples.py
+AQUAROUTE_DB="/tmp/aquaroute-demo-$$.sqlite3" uv run uvicorn services.api.app:app --host 127.0.0.1 --port 8000
 ```
 
-Fixture mode rejects every request that does not exactly match a canonical request fixture. This is a synthetic demonstration, not an operational or safety assessment.
+Start the UI in terminal 2, from the repository root:
+
+```sh
+(cd apps/web && VITE_API_MODE=api VITE_API_BASE_URL=http://127.0.0.1:8000 npm run dev -- --host 127.0.0.1 --port 5173 --strictPort)
+```
+
+Open <http://127.0.0.1:5173/>. Without the API-mode variables, the UI stays in offline fixture mode; submitting a non-fixture scenario then is not a computed run. The Google basemap is optional and requires `VITE_GOOGLE_MAPS_API_KEY` (and, for hosted map styling, `VITE_GOOGLE_MAPS_MAP_ID`). Without a key, use the built-in schematic graph. Synthetic or unreviewed roads are not rendered as geographic road features.
+
+Checks:
+
+```sh
+python3 tests/check_examples.py
+uv run pytest
+(cd apps/web && npm test && npm run typecheck)
+```

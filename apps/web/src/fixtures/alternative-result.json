@@ -1,0 +1,47 @@
+{
+  "run_id": "demo-002",
+  "status": "succeeded",
+  "model_version": "1.0.0",
+  "dataset_version": "fixture-1",
+  "source_kind": "synthetic",
+  "area_id": "toy-01",
+  "result": {
+    "water": {
+      "runoff_m3": 400,
+      "drained_m3": 324,
+      "captured_m3": 0,
+      "peak_ponding_m3": 76,
+      "end_ponding_m3": 76,
+      "spill_m3": 0,
+      "balance_error_m3": 0
+    },
+    "mobility": {
+      "pairs": [
+        {
+          "id": "ad",
+          "base_s": 900,
+          "scenario_s": 1200,
+          "extra_s": 300
+        }
+      ],
+      "lost_pairs": 0,
+      "vehicle_hours": null
+    },
+    "inspections": [
+      {
+        "site_id": "s1",
+        "rank": 1,
+        "edge_ids": [
+          "bd"
+        ],
+        "reason": "One test trip adds five minutes if edge bd closes.",
+        "check": "Inspect the inlet and verify road conditions.",
+        "evidence": "synthetic"
+      }
+    ]
+  },
+  "warnings": [
+    "Synthetic scenario",
+    "Road closure is an independent assumption"
+  ]
+}

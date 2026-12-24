@@ -1,0 +1,21 @@
+{
+  "area_id": "toy-01",
+  "dataset_version": "fixture-1",
+  "storm": {
+    "kind": "uniform",
+    "total_mm": 50,
+    "duration_min": 60
+  },
+  "water": {
+    "runoff_coefficient": 0.8,
+    "capacity_m3s": 0.09,
+    "capture_m3": 0
+  },
+  "mobility": {
+    "od_set_id": "toy-ad",
+    "closed_edge_ids": [
+      "bd"
+    ]
+  },
+  "inspection_limit": 3
+}

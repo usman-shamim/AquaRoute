@@ -21,7 +21,35 @@ Open `http://localhost:5173`.
 | `VITE_API_BASE_URL` | *(empty)* | Base URL for the `/v1` API when `VITE_API_MODE=api`. |
 | `VITE_GOOGLE_MAPS_API_KEY` | *(unset)* | Optional hosted map key. When unset, the UI displays an explicit missing-key notice and renders the offline synthetic schematic instead. |
 
+## Local API mode (end-to-end)
+
+Start the FastAPI/SQLite API from the repository root:
+
+```bash
+uv sync
+uv run uvicorn services.api.app:app --host 127.0.0.1 --port 8000
+```
+
+Then start the UI in API mode:
+
+```bash
+cd apps/web
+VITE_API_MODE=api VITE_API_BASE_URL=http://127.0.0.1:8000 npm run dev
+```
+
+In API mode, `submitRun` sends `POST /v1/runs` with `Idempotency-Key` and polls the returned `poll_url` (`GET /v1/runs/{run_id}`) for the completed immutable result envelope. The API enables CORS for local Vite dev/preview origins (`localhost`/`127.0.0.1` ports `5173` and `4173`).
+
 ## Verification commands
+
+From the repository root:
+
+```bash
+uv run pytest
+python3 tests/check_examples.py
+uv run python tests/smoke_integration.py
+```
+
+From `apps/web`:
 
 ```bash
 npm run typecheck

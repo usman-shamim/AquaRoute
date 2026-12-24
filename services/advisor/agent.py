@@ -30,7 +30,36 @@ def explain_result(result: dict[str, Any]) -> str:
     return " ".join(lines)
 
 
-def answer(run_id: str, lookup) -> tuple[str, str]:
+def _ask_adk(run_id: str, question: str, fallback: str, result: dict[str, Any]) -> str:
+    from google.adk.agents import Agent
+    from google.adk.runners import Runner
+    from google.adk.sessions import InMemorySessionService
+    from google.genai import types
+
+    def get_run(requested_run_id: str) -> dict[str, Any]:
+        """Return the validated completed result for this exact run only."""
+        RunLookup(run_id=requested_run_id)
+        if requested_run_id != run_id:
+            return {"error": "Only the requested run is in scope"}
+        return result
+
+    agent = Agent(
+        model="gemini-2.0-flash",
+        name="aquaroute_advisor",
+        instruction=("Answer the user's question using only facts returned by get_run. Call it for the requested run. "
+                     "Do not calculate, invent values, recommend or approve interventions. "
+                     "State provenance, assumptions, limitations, and that this is not an approval."),
+        tools=[get_run],
+    )
+    sessions = InMemorySessionService()
+    session = sessions.create_session_sync(app_name="aquaroute", user_id="local")
+    runner = Runner(agent=agent, app_name="aquaroute", session_service=sessions)
+    events = runner.run(user_id="local", session_id=session.id, new_message=types.Content(
+        role="user", parts=[types.Part(text=f"Question: {question}\nRequested run ID: {run_id}")]))
+    return " ".join(part.text for event in events if event.content for part in (event.content.parts or []) if part.text)
+
+
+def answer(run_id: str, question: str, lookup, provider=_ask_adk) -> tuple[str, str]:
     RunLookup(run_id=run_id)
     result = lookup(run_id)
     if result is None:
@@ -41,32 +70,6 @@ def answer(run_id: str, lookup) -> tuple[str, str]:
     if not os.getenv("GOOGLE_API_KEY"):
         return fallback, "template"
     try:
-        from google.adk.agents import Agent
-        from google.adk.runners import Runner
-        from google.adk.sessions import InMemorySessionService
-        from google.genai import types
-
-        def get_run(requested_run_id: str) -> dict[str, Any]:
-            """Return the validated completed result for this exact run only."""
-            RunLookup(run_id=requested_run_id)
-            if requested_run_id != run_id:
-                return {"error": "Only the requested run is in scope"}
-            return result
-
-        agent = Agent(
-            model="gemini-2.0-flash",
-            name="aquaroute_advisor",
-            instruction=("Explain only facts returned by get_run. Call it for the requested run. "
-                         "Do not calculate, invent values, recommend or approve interventions. "
-                         "State provenance, assumptions, limitations, and that this is not an approval."),
-            tools=[get_run],
-        )
-        sessions = InMemorySessionService()
-        session = sessions.create_session_sync(app_name="aquaroute", user_id="local")
-        runner = Runner(agent=agent, app_name="aquaroute", session_service=sessions)
-        events = runner.run(user_id="local", session_id=session.id, new_message=types.Content(
-            role="user", parts=[types.Part(text=f"Explain completed run {run_id}: {fallback}")]))
-        texts = [part.text for event in events if event.content for part in (event.content.parts or []) if part.text]
-        return (" ".join(texts) or fallback), "adk"
+        return provider(run_id, question, fallback, result) or fallback, "adk"
     except Exception:
         return fallback, "template"

@@ -132,9 +132,33 @@ export function createAquaRouteClient(
         body: JSON.stringify(request),
       });
       if (!response.ok) {
-        throw new Error(`POST /v1/runs failed with HTTP ${response.status}`);
+        let message = `POST /v1/runs failed with HTTP ${response.status}`;
+        try {
+          const payload = (await response.json()) as {
+            detail?: { message?: string; code?: string };
+          };
+          if (payload.detail?.message) {
+            message = payload.detail.code
+              ? `${payload.detail.code}: ${payload.detail.message}`
+              : payload.detail.message;
+          }
+        } catch {
+          // Keep HTTP status fallback message.
+        }
+        throw new Error(message);
       }
-      return (await response.json()) as RunResultEnvelope;
+
+      const accepted = (await response.json()) as {
+        run_id: string;
+        status: string;
+        poll_url?: string;
+      };
+      const pollPath = accepted.poll_url ?? `/v1/runs/${encodeURIComponent(accepted.run_id)}`;
+      const pollResponse = await fetch(`${baseUrl}${pollPath}`);
+      if (!pollResponse.ok) {
+        throw new Error(`GET ${pollPath} failed with HTTP ${pollResponse.status}`);
+      }
+      return (await pollResponse.json()) as RunResultEnvelope;
     },
   };
 }

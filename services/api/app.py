@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from db import store
 from services.worker.scenario import run as run_scenario
+from services.advisor.agent import answer as advisor_answer
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / "fixtures"
@@ -104,6 +105,20 @@ def create_run(request: RunRequest, idempotency_key: str = Header(alias="Idempot
     result = dict(template, run_id=run_id, status="succeeded")
     store.create(run_id, idempotency_key, data, result)
     return {"run_id": run_id, "status": "succeeded", "poll_url": f"/v1/runs/{run_id}"}
+
+
+class AdvisorRequest(StrictModel):
+    run_id: str = Field(min_length=1, max_length=128)
+    question: str = Field(min_length=1, max_length=2000)
+
+
+@app.post("/v1/advisor")
+def advise(request: AdvisorRequest):
+    try:
+        answer, mode = advisor_answer(request.run_id, store.by_id)
+    except LookupError as exc:
+        error(404, "RUN_UNAVAILABLE", str(exc), "run_id")
+    return {"answer": answer, "evidence": [request.run_id], "missing_inputs": [], "mode": mode}
 
 
 @app.get("/v1/runs/{run_id}")

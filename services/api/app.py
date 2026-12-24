@@ -115,7 +115,7 @@ class AdvisorRequest(StrictModel):
 @app.post("/v1/advisor")
 def advise(request: AdvisorRequest):
     try:
-        answer, mode = advisor_answer(request.run_id, store.by_id)
+        answer, mode = advisor_answer(request.run_id, request.question, store.by_id)
     except LookupError as exc:
         error(404, "RUN_UNAVAILABLE", str(exc), "run_id")
     return {"answer": answer, "evidence": [request.run_id], "missing_inputs": [], "mode": mode}

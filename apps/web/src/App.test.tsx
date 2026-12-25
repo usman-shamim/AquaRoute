@@ -43,7 +43,7 @@ describe('AquaRoute synthetic-first UI', () => {
 
     const preset = screen.getByLabelText(/Canonical fixture preset/i);
     fireEvent.change(preset, { target: { value: 'demo-002' } });
-    expect(screen.getByText(/Synced with fixture/i)).toBeInTheDocument();
+    expect(screen.getByText(/Matches loaded result/i)).toBeInTheDocument();
     expect(screen.getByText(/324 m³/)).toBeInTheDocument();
     expect(screen.getAllByText(/76 m³/).length).toBeGreaterThan(0);
   });

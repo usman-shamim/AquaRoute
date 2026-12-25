@@ -389,6 +389,11 @@ export function GraphMapPanel({
         </div>
       )}
 
+      <div className="map-legend" aria-label="Schematic legend">
+        <span><i className="legend-edge" /> Directed edge</span>
+        <span><i className="legend-closed" /> Closed assumption</span>
+        <span><i className="legend-alternative" /> Alternative route</span>
+      </div>
       <div className="mt-2 flex flex-wrap gap-4 text-[11px] text-slate-500">
         <span>Area: {graph.area_m2.toLocaleString()} m²</span>
         <span>Storage to spill: {graph.storage_m3.toLocaleString()} m³</span>

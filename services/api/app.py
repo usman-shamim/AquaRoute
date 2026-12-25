@@ -1,5 +1,8 @@
 import json
+import sqlite3
 import uuid
+
+import psycopg
 from pathlib import Path
 
 from fastapi import FastAPI, Header, HTTPException
@@ -103,7 +106,16 @@ def create_run(request: RunRequest, idempotency_key: str = Header(alias="Idempot
             error(422, "UNSUPPORTED_SCENARIO", str(exc))
     run_id = str(uuid.uuid4())
     result = dict(template, run_id=run_id, status="succeeded")
-    store.create(run_id, idempotency_key, data, result)
+    try:
+        store.create(run_id, idempotency_key, data, result)
+    except (sqlite3.IntegrityError, psycopg.IntegrityError):
+        # Another request may have committed this idempotency key after the initial lookup.
+        prior = store.by_key(idempotency_key)
+        if prior is None:
+            raise
+        if canonical_request(prior[0]) != encoded:
+            error(409, "IDEMPOTENCY_CONFLICT", "Key was used with a different request")
+        return {"run_id": prior[1]["run_id"], "status": prior[1]["status"], "poll_url": f"/v1/runs/{prior[1]['run_id']}"}
     return {"run_id": run_id, "status": "succeeded", "poll_url": f"/v1/runs/{run_id}"}
 
 

@@ -62,7 +62,7 @@ export function ScenarioForm({
         {isStale ? (
           <Badge tone="warning">Stale vs loaded result</Badge>
         ) : (
-          <Badge tone="success">Synced with fixture</Badge>
+          <Badge tone="success">Matches loaded result</Badge>
         )}
       </div>
 

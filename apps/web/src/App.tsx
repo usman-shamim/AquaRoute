@@ -106,15 +106,8 @@ export default function App() {
 
       <main className="mx-auto max-w-7xl px-4 py-5 sm:px-6">
         {activeTab === 'overview' && (
-          <div className="dashboard-intro">
-            <p className="eyebrow">SCENARIO WORKSPACE / SYNTHETIC DEMO</p>
-            <h2>Explore the impact of <em>rainfall.</em></h2>
-            <p>Configure a scenario, explore the network, and review the results together.</p>
-          </div>
-        )}
-        {activeTab === 'overview' && (
-          <div className="grid gap-5 lg:grid-cols-12">
-            <div className="lg:col-span-4">
+          <div className="workspace">
+            <div className="workspace-controls">
               <ScenarioForm
                 fixtures={fixtures}
                 activeFixtureId={activeFixtureId}
@@ -131,7 +124,7 @@ export default function App() {
               />
             </div>
 
-            <div className="space-y-5 lg:col-span-8">
+            <div className="workspace-content">
               <GraphMapPanel
                 graph={graph}
                 closedEdgeIds={loadedRequest.mobility.closed_edge_ids}
@@ -139,8 +132,11 @@ export default function App() {
                 googleMapsApiKey={googleMapsApiKey}
                 googleMapsMapId={googleMapsMapId}
               />
-              <ResultsPanel request={loadedRequest} result={loadedResult} />
-              <AdvisorPanel key={loadedResult.run_id} client={client} runId={loadedResult.run_id} />
+              <div className="run-content">
+                <p className="run-context">Completed run: <code>{loadedResult.run_id}</code>{isStale ? ' · Draft changes are not reflected below' : ''}</p>
+                <ResultsPanel request={loadedRequest} result={loadedResult} />
+                <AdvisorPanel key={loadedResult.run_id} client={client} runId={loadedResult.run_id} />
+              </div>
             </div>
           </div>
         )}
